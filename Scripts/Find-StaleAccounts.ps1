@@ -70,6 +70,27 @@ Write-Host "  Threshold : $Days days"
 Write-Host "  Cutoff    : $($Cutoff.ToShortDateString())"
 Write-Host ""
 
+#--- FIND THE STALE ACCOUNTS ---------------------------------
+
+$AllUsers = Get-ADUser -Filter * -Properties LastLogonDate, Department, Title, Description
+
+$Findings = $AllUsers | Where-Object {
+
+    # Accounts with no LastLogonDate have never authenticated at all.
+    # These must be caught separately, because $null is not comparable
+    # to a date and a plain -lt filter silently skips them.
+    $dormant = ($_.LastLogonDate -lt $Cutoff -or $_.LastLogonDate -eq $null)
+
+    # By default we only care about accounts that still work.
+    # A disabled account cannot be logged into, so it is not a live risk.
+    $inScope = $IncludeDisabled -or $_.Enabled -eq $true
+
+    $dormant -and $inScope
+}
+
+
+
+
 
 #--- WRITE THE REPORT ----------------------------------------
 
