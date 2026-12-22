@@ -1,2 +1,64 @@
 # nmg-identity-automation
 Identity lifecycle automation with Powershell built during the TotalThreat 30-Day Challenge
+# NMG Identity Automation
+
+PowerShell tooling for identity lifecycle management, built for
+Northstar Medical Group.
+
+## The Problem
+
+Northstar didn't have a way to tell when someone's account was still active after they left. 
+Offboarding depended on one person in HR who emailed IT every time someone quit or got let go. 
+When she retired, those emails just stopped, and nobody caught it for 102 days.
+
+When someone finally checked, they compared AD against payroll by hand. 
+It took 11 hours over 4 days and found 23 accounts that should've been shut off. 
+But that method could only find people payroll knew about. 
+It missed anyone whose leaving was never recorded, contractors who were never on payroll, and service accounts that aren't people at all.
+
+## The Approach
+
+Instead of comparing AD against payroll, this tool asks the domain controller when each account last logged in. 
+That date doesn't care if HR filed the paperwork or if someone's name is spelled differently in two systems. 
+If nobody's used the account, it shows.
+
+## Tools
+
+### Find-StaleAccounts.ps1
+
+Identifies enabled accounts that have not authenticated within a given
+number of days, including accounts that have never authenticated.
+Exports a timestamped CSV plus a summary recording the exact query used.
+
+    .\Find-StaleAccounts.ps1
+    .\Find-StaleAccounts.ps1 -Days 30
+    .\Find-StaleAccounts.ps1 -Days 180 -IncludeDisabled
+
+| Parameter | Type | Default | Description |
+|---|---|---|---|
+| `-Days` | int | 90 | Days without authentication before an account is considered stale |
+| `-ReportPath` | string | C:\Reports | Where reports are written |
+| `-IncludeDisabled` | switch | off | Include disabled accounts in results |
+
+**Output:** a timestamped CSV of findings, and a summary file recording
+the question that produced them so the report can be reproduced.
+
+## Repository Structure
+
+    Scripts/        PowerShell tools
+    Documentation/  Runbooks and process documentation
+    Evidence/       Sample output and verification screenshots
+    Logs/           Execution logs
+
+## Environment
+
+Windows Server with Active Directory Domain Services.
+Requires the ActiveDirectory PowerShell module.
+
+## About
+
+Built during the TotalThreat 30-Day Challenge in a simulated
+healthcare environment. Northstar Medical Group is fictional.
+
+Author: Kevin Cajero
+
