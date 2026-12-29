@@ -72,7 +72,7 @@ $user = Get-ADUser -Identity $Username -Properties * -ErrorAction SilentlyContin
 
 if (-not $user) {
     Write-Host "  STOP: no account named $Username" -ForegroundColor Red
-    Stop-Transcript | Out-Null
+    try { Stop-Transcript | Out-Null } catch { }
     return
 }
 
@@ -81,7 +81,7 @@ if ($user.Enabled -eq $false) {
     Write-Host "  STOP: $Username is already disabled." -ForegroundColor Yellow
     Write-Host "        Existing note: $($user.Description)" -ForegroundColor Gray
     Write-Host "        Re-running would overwrite that record." -ForegroundColor Gray
-    Stop-Transcript | Out-Null
+    try { Stop-Transcript | Out-Null } catch { }
     return
 }
 
@@ -89,14 +89,14 @@ if ($user.Enabled -eq $false) {
 if ($user.SamAccountName -like "svc_*" -or $user.Department -eq "Service Accounts") {
     Write-Host "  STOP: $Username looks like a service account." -ForegroundColor Red
     Write-Host "        Find its owner first. Different procedure." -ForegroundColor Gray
-    Stop-Transcript | Out-Null
+    try { Stop-Transcript | Out-Null } catch { }
     return
 }
 
 # CHECK 4: is the ticket a real shape?
 if ($Ticket -notmatch "^NMG-\d{4}$") {
     Write-Host "  STOP: ticket should look like NMG-0211" -ForegroundColor Red
-    Stop-Transcript | Out-Null
+    try { Stop-Transcript | Out-Null } catch { }
     return
 }
 
